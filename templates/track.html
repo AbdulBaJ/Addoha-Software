@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Track Batch | Addoha Poultry{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+        <i class="ph ph-qr-code"></i>
+        <span>Track Product</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('routes.track') }}" style="display: flex; gap: 1rem;">
+        <input type="text" name="batch_id" placeholder="Scan QR Code or Enter Batch ID" required
+            style="flex: 1; padding: 1rem; font-size: 1.2rem; border: 2px solid var(--border-color); border-radius: var(--radius-md);"
+            autofocus>
+        <button type="submit" class="btn btn-primary" style="padding: 0 2rem; font-size: 1.1rem;">
+            <i class="ph ph-magnifying-glass"></i> Search
+        </button>
+    </form>
+</div>
+
+{% if searched %}
+{% if batch %}
+<div class="card">
+    <div class="grid-2">
+        <div>
+            <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem;">BATCH DETAILS</div>
+            <div
+                style="font-size: 2.5rem; font-weight: 800; font-family: 'Courier New'; color: var(--brand-blue); margin-bottom: 1rem;">
+                {{ batch.batch_id }}
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <div style="font-weight: 600; color: var(--text-muted);">Farm Name</div>
+                    <div style="font-size: 1.2rem; font-weight: 700;">{{ farm_name }}</div>
+                </div>
+                <div>
+                    <div style="font-weight: 600; color: var(--text-muted);">Production Date</div>
+                    <div style="font-size: 1.2rem; font-weight: 700;">{{ batch.production_date.strftime('%Y-%m-%d') }}
+                    </div>
+                </div>
+                <div>
+                    <div style="font-weight: 600; color: var(--text-muted);">House Info</div>
+                    <div>{{ batch.house.name }} ({{ batch.house_code }})</div>
+                </div>
+                <div>
+                    <div style="font-weight: 600; color: var(--text-muted);">Shift</div>
+                    {% set shift_map = {'S1': 'A', 'S2': 'B', 'S3': 'C'} %}
+                    <div>{{ shift_map.get(batch.shift, batch.shift) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="border-left: 1px solid var(--border-color); padding-left: 1.5rem;">
+            <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">PRINT HISTORY</div>
+
+            {% if reports %}
+            <ul style="display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for report in reports %}
+                <li style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
+                    <i class="ph-fill ph-check-circle" style="color: var(--color-success);"></i>
+                    <div>
+                        <div style="font-weight: 600;">{{ report.status }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.8rem;">{{ report.timestamp.strftime('%Y-%m-%d
+                            %H:%M:%S') }}</div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div style="color: var(--text-muted); font-style: italic;">No print history found.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-danger" style="text-align: center; margin-top: 2rem;">
+    <h3>Batch Not Found</h3>
+    <p>The code "{{ request.form.get('batch_id') }}" does not exist in the system.</p>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

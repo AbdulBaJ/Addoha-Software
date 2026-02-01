@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Administration | Addoha Poultry{% endblock %}
+
+{% block content %}
+<div class="tabs">
+    <button class="tab-btn active" onclick="openTab('farms')">
+        <i class="ph ph-plant"></i> Farms & Houses
+    </button>
+    <button class="tab-btn" onclick="openTab('users')">
+        <i class="ph ph-users"></i> User Management
+    </button>
+</div>
+
+<!-- FARMS TAB -->
+<div id="farms" class="tab-content active">
+    <div class="card">
+        <div class="card-header">
+            <i class="ph ph-plus"></i>
+            <span>Add New Farm</span>
+        </div>
+        <form action="{{ url_for('routes.add_farm') }}" method="POST">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Farm Name</label>
+                    <input type="text" name="name" required placeholder="e.g. Sunny Side">
+                </div>
+                <div class="form-group">
+                    <label>Farm Code</label>
+                    <input type="text" name="code" required placeholder="e.g. F01">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Farm</button>
+        </form>
+    </div>
+
+    <div style="margin-top: 2rem;">
+        {% for farm in farms %}
+        <div class="card" style="margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div style="font-weight: 700; font-size: 1.1rem; color: var(--brand-blue);">{{ farm.name }} ({{
+                        farm.code }})</div>
+                    <form action="{{ url_for('routes.delete_farm', farm_id=farm.id) }}" method="POST"
+                        onsubmit="return confirm('Delete Farm? This will delete all associated Houses!');"
+                        style="display:inline;">
+                        <button type="submit" class="btn btn-outline"
+                            style="padding: 0.2rem 0.5rem; font-size: 0.8rem; color: var(--color-danger); border-color: var(--color-danger);">
+                            <i class="ph ph-trash"></i>
+                        </button>
+                    </form>
+                </div>
+                <!-- Add House Form Inline -->
+                <form action="{{ url_for('routes.add_house') }}" method="POST"
+                    style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="hidden" name="farm_id" value="{{ farm.id }}">
+                    <input type="text" name="name" placeholder="House Name" required
+                        style="padding: 0.4rem; font-size: 0.85rem; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <input type="text" name="code" placeholder="Code (H01)" required
+                        style="padding: 0.4rem; font-size: 0.85rem; border: 1px solid var(--border-color); border-radius: 4px; width: 80px;">
+                    <button type="submit" class="btn btn-success" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                        <i class="ph ph-plus"></i> Add
+                    </button>
+                </form>
+            </div>
+
+            <!-- Houses List -->
+            {% if farm.houses %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>House Name</th>
+                            <th>Code</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for house in farm.houses %}
+                        <tr>
+                            <td>{{ house.name }}</td>
+                            <td>{{ house.code }}</td>
+                            <td>
+                                <form action="{{ url_for('routes.delete_house', house_id=house.id) }}" method="POST"
+                                    onsubmit="return confirm('Delete House?');">
+                                    <button type="submit" class="icon-btn"
+                                        style="color: var(--color-danger); width: 24px; height: 24px;">
+                                        <i class="ph ph-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-warning" style="margin-bottom: 0;">No Houses found for this farm. Add one above.
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- USERS TAB -->
+<div id="users" class="tab-content">
+    <div class="card">
+        <div class="card-header">
+            <i class="ph ph-user-plus"></i>
+            <span>Register New User</span>
+        </div>
+        <form action="{{ url_for('routes.add_user') }}" method="POST">
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role">
+                        <option value="operator">Operator</option>
+                        <option value="supervisor">Supervisor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Register User</button>
+        </form>
+    </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-header">
+            <i class="ph ph-users"></i>
+            <span>System Users</span>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td><span class="badge badge-info">{{ user.role }}</span></td>
+                        <td>
+                            {% if user.id != current_user.id %}
+                            <form action="{{ url_for('routes.delete_user', user_id=user.id) }}" method="POST"
+                                onsubmit="return confirm('Delete User?');">
+                                <button type="submit" class="icon-btn"
+                                    style="color: var(--color-danger); width: 24px; height: 24px;">
+                                    <i class="ph ph-trash"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">(Current)</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function openTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+        // Show specific tab
+        document.getElementById(tabName).classList.add('active');
+        // Hacky: find btn with onclick=openTab(tabName) and add active
+        // But for 2 buttons simple toggle is fine.
+        event.currentTarget.classList.add('active');
+    }
+</script>
+{% endblock %}

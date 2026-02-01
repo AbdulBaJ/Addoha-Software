@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Addoha Poultry{% endblock %}</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <!-- Using a placeholder logo or text if image missing -->
+                <i class="ph-fill ph-bird" style="font-size: 32px; color: var(--brand-blue);"></i>
+                <span>Addoha Poultry</span>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="{{ url_for('routes.dashboard') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'routes.dashboard' }}">
+                    <i class="ph ph-circles-four"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('routes.track') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'routes.track' }}">
+                    <i class="ph ph-qr-code"></i>
+                    <span>Track Batch</span>
+                </a>
+                <a href="{{ url_for('routes.reports') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'routes.reports' }}">
+                    <i class="ph ph-file-text"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="{{ url_for('routes.add_batch') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'routes.add_batch' }}"
+                    style="margin-left: 1rem; font-size: 0.85rem;">
+                    <i class="ph ph-plus"></i>
+                    <span>New Batch</span>
+                </a>
+                {% if current_user.is_authenticated and current_user.role in ['admin', 'supervisor', 'super admin'] %}
+                <a href="{{ url_for('routes.admin') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'routes.admin' }}">
+                    <i class="ph ph-gear"></i>
+                    <span>Administration</span>
+                </a>
+                {% endif %}
+            </nav>
+
+            <div class="nav-footer">
+                <p>System v1.0.0</p>
+                <!-- Addoha Logo small could go here -->
+            </div>
+        </aside>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>{{ self.title() }}</h1>
+                <!-- We can pass a variable for date if we want dynamic server date, or use JS -->
+                <span id="header-date"></span>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn">
+                    <i class="ph ph-bell"></i>
+                </button>
+                <div class="avatar">
+                    {{ current_user.username[0].upper() if current_user.is_authenticated else '?' }}
+                </div>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('routes.logout') }}" class="icon-btn" title="Logout">
+                    <i class="ph ph-sign-out"></i>
+                </a>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script>
+        // Simple date script
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('header-date').innerText = new Date().toLocaleDateString('en-US', options);
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

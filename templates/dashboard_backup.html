@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<p>Welcome, {{ current_user.username }}</p>
+
+<!-- Placeholder for Charts -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Batches per Farm (Placeholder)</div>
+            <div class="card-body">
+                <canvas id="farmChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Recent Activity</div>
+            <div class="card-body">
+                Currently tracking {{ batches|length }} batches.
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Batch Overview</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Batch ID</th>
+            <th>Farm</th>
+            <th>House</th>
+            <th>Date</th>
+            <th>Shift</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for batch in batches %}
+        <tr>
+            <td>{{ batch.batch_id }}</td>
+            <td>{{ batch.farm_code }}</td>
+            <td>{{ batch.house_code }}</td>
+            <td>{{ batch.production_date }}</td>
+            <td>{{ batch.shift }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    // Simple placeholder chart
+    const ctx = document.getElementById('farmChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Farm A', 'Farm B', 'Farm C'],
+            datasets: [{
+                label: '# of Batches',
+                data: [12, 19, 3],
+                borderWidth: 1
+            }]
+        }
+    });
+</script>
+{% endblock %}

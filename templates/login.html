@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Login | Addoha Poultry{% endblock %}
+
+{% block content %}
+<div id="login-overlay">
+    <div class="login-card">
+        <div class="brand">
+            <i class="ph-fill ph-bird" style="font-size: 48px; color: var(--brand-blue);"></i>
+        </div>
+        <h2>Sign In</h2>
+
+        <form method="POST" action="">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" required placeholder="Enter your username">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required placeholder="Enter your password">
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; justify-content: center; margin-top: 1rem;">
+                Login to System
+            </button>
+        </form>
+
+        <div style="margin-top: 2rem; font-size: 0.8rem; color: var(--text-muted);">
+            &copy; 2025 Addoha Poultry MES
+        </div>
+    </div>
+</div>
+{% endblock %}

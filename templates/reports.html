@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Reports</h2>
+<div class="card mb-3">
+    <div class="card-header">Filters</div>
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="farm" class="form-label">Farm</label>
+                <input type="text" class="form-control" name="farm" placeholder="Enter Farm Code">
+            </div>
+            <div class="col-md-3">
+                <label for="date" class="form-label">Date</label>
+                <input type="date" class="form-control" name="date">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <button type="button" class="btn btn-secondary" onclick="window.print()">Export / Print</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Batch ID</th>
+            <th>Farm</th>
+            <th>House</th>
+            <th>Date</th>
+            <th>Shift</th>
+            <th>Created By</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for batch in batches %}
+        <tr>
+            <td>{{ batch.batch_id }}</td>
+            <td>{{ batch.farm_code }}</td>
+            <td>{{ batch.house_code }}</td>
+            <td>{{ batch.production_date }}</td>
+            <td>{{ batch.shift }}</td>
+            <td>{{ batch.created_by }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

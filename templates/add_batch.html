@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add New Batch</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label for="farm_code" class="form-label">Farm</label>
+        <select class="form-select" name="farm_code" id="farm_code" required>
+            {% for farm in farms %}
+            <option value="{{ farm.code }}">{{ farm.name }} ({{ farm.code }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="house_code" class="form-label">House Code</label>
+        <select class="form-select" name="house_code" id="house_code" required>
+            <!-- Populated by JS -->
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="production_date" class="form-label">Production Date</label>
+        <input type="date" class="form-control" name="production_date" required>
+    </div>
+    <div class="mb-3">
+        <label for="shift" class="form-label">Shift</label>
+        <select class="form-select" name="shift" required>
+            <option value="S1">Shift 1</option>
+            <option value="S2">Shift 2</option>
+            <option value="S3">Shift 3</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success">Generate Batch ID</button>
+</form>
+
+<script>
+    const farmHouses = {
+        {% for farm in farms %}
+    "{{ farm.code }}": [
+        {% for house in farm.houses %}
+    { code: "{{ house.code }}", name: "{{ house.name }}" },
+    {% endfor %}
+        ],
+    {% endfor %}
+    };
+
+    const farmSelect = document.getElementById('farm_code');
+    const houseSelect = document.getElementById('house_code');
+
+    function updateHouses() {
+        const farmCode = farmSelect.value;
+        const houses = farmHouses[farmCode] || [];
+
+        houseSelect.innerHTML = '';
+
+        if (houses.length === 0) {
+            const opt = document.createElement('option');
+            opt.text = "No houses available";
+            houseSelect.add(opt);
+            houseSelect.disabled = true;
+            return;
+        }
+
+        houseSelect.disabled = false;
+        houses.forEach(h => {
+            const opt = document.createElement('option');
+            opt.value = h.code;
+            opt.text = `${h.name} (${h.code})`;
+            houseSelect.add(opt);
+        });
+    }
+
+    farmSelect.addEventListener('change', updateHouses);
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', updateHouses);
+</script>
+{% endblock %}

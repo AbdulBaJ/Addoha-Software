@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Addoha Poultry{% endblock %}
+
+{% block content %}
+{% set shift_map = {'S1': 'A', 'S2': 'B', 'S3': 'C'} %}
+<div class="batch-display">
+    <div class="label">CURRENT ACTIVE BATCH</div>
+    <div class="batch-id">{{ latest_batch.batch_id if latest_batch else 'NO ACTIVE BATCH' }}</div>
+    <div class="sub">
+        {% if latest_batch %}
+        <span style="display: block; font-size: 1.1rem; color: var(--text-color); margin-bottom: 0.5rem;">
+            {{ latest_batch.house.farm.name }} | {{ latest_batch.house.name }}
+        </span>
+        Production Date: {{ latest_batch.production_date }} | Shift: {{
+        shift_map.get(latest_batch.shift, latest_batch.shift) }}
+        {% else %}
+        <span style="color: var(--text-muted);">No batch scheduled for today</span>
+        {% endif %}
+    </div>
+    {% if latest_batch %}
+    <div style="margin-top: 1rem;">
+        <span class="badge badge-success">Running</span>
+    </div>
+    {% endif %}
+</div>
+
+<div class="grid-3">
+    <!-- Printer Card -->
+    <div class="card printer-card" id="printer-card">
+        <div class="card-header">
+            <i class="ph-fill ph-printer"></i>
+            <span>Line Printer 01</span>
+        </div>
+        <div class="printer-batch">
+            <div class="label">Last Printed</div>
+            <div class="value" id="printer-status">Check Status...</div>
+        </div>
+        <div class="printer-stats">
+            <div class="printer-stat">
+                <span class="label">Status</span>
+                <span class="value" id="p-status-text">--</span>
+            </div>
+            <div class="printer-stat">
+                <span class="label">Mode</span>
+                <span class="value">TCP/IP</span>
+            </div>
+        </div>
+        <div style="margin-top: 1rem; text-align: center;">
+            <button class="btn btn-primary btn-sm" onclick="testPrint()">
+                <i class="ph ph-printer"></i> Test Print
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="card stat-card">
+        <div class="icon blue"><i class="ph ph-cube"></i></div>
+        <div class="value">{{ batches|length }}</div>
+        <div class="label">Total Batches</div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="icon green"><i class="ph ph-check-circle"></i></div>
+        <div class="value">100%</div>
+        <div class="label">System Health</div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <i class="ph ph-list-dashes"></i>
+            <span>Recent Batches</span>
+        </div>
+        <form action="{{ url_for('routes.clean_batches') }}" method="POST"
+            onsubmit="return confirm('Are you sure you want to delete the recent 10 batches? This cannot be undone.');">
+            <button type="submit" class="btn btn-danger btn-sm"
+                style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Clean</button>
+        </form>
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Batch ID</th>
+                    <th>Farm</th>
+                    <th>House</th>
+                    <th>Date</th>
+                    <th>Shift</th>
+                    <th>Created By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in batches %}
+                <tr>
+                    <td style="font-family: 'Courier New'; font-weight: 700; color: var(--brand-blue);">{{
+                        batch.batch_id }}</td>
+                    <td>{{ batch.house.farm.name }} ({{ batch.farm_code }})</td>
+                    <td>{{ batch.house.name }} ({{ batch.house_code }})</td>
+                    <td>{{ batch.production_date }}</td>
+                    <td>{{ shift_map.get(batch.shift, batch.shift) }}</td>
+                    <td>User #{{ batch.created_by }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-muted);">No batches found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function checkPrinterStatus() {
+        const card = document.getElementById('printer-card');
+        const statusText = document.getElementById('p-status-text');
+        const mainText = document.getElementById('printer-status');
+
+        try {
+            const res = await fetch('/api/status');
+            const data = await res.json();
+
+            if (data.ok) {
+                statusText.innerText = data.status;
+                if (data.status.includes("Ready")) {
+                    card.classList.remove('error', 'idle');
+                    card.classList.add('running');
+                    mainText.innerText = "ONLINE";
+                    mainText.style.color = "var(--color-success)";
+                } else {
+                    card.classList.remove('running', 'idle');
+                    card.classList.add('error');
+                    mainText.innerText = "OFFLINE";
+                    mainText.style.color = "var(--color-danger)";
+                }
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function testPrint() {
+        if (!confirm('Send test print job?')) return;
+
+        try {
+            const res = await fetch('/api/print', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    text: "^XA^FO50,50^ADN,36,20^FDTEST PRINT^FS^XZ",
+                    batch_id: "{{ latest_batch.batch_id if latest_batch else 'TEST' }}"
+                })
+            });
+            const data = await res.json();
+            if (data.ok) alert('Print sent!');
+            else alert('Error: ' + data.err);
+        } catch (e) {
+            alert('Request failed');
+        }
+    }
+
+    // Check status every 5 seconds
+    setInterval(checkPrinterStatus, 5000);
+    checkPrinterStatus();
+</script>
+{% endblock %}
